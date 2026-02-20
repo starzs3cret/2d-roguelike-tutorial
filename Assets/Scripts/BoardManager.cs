@@ -18,6 +18,7 @@ public class BoardManager : MonoBehaviour
     public Sprite[] FoodSmall;
     public Sprite[] FoodBig;
     public Sprite[] Obstacle;
+    public Sprite[] ObstacleDamaged;
 
     private Grid m_Grid;
     public PlayerController PlayerController;
@@ -125,18 +126,18 @@ public class BoardManager : MonoBehaviour
 
     private void RandomFoodPrefab(Vector2Int position)
     {
-
         FoodObject.FoodType foodType = Random.Range(0, 2) == 0 ? FoodObject.FoodType.Small : FoodObject.FoodType.Big;
         Sprite sprite = foodType == FoodObject.FoodType.Small ? FoodSmall[Random.Range(0, FoodSmall.Length)] : FoodBig[Random.Range(0, FoodBig.Length)];
-        FoodPrefab = new GameObject("Food");
-        FoodPrefab.AddComponent<FoodObject>();
-        SpriteRenderer renderer = FoodPrefab.AddComponent<SpriteRenderer>();
+
+        GameObject go = new GameObject("Food");
+        FoodObject food = go.AddComponent<FoodObject>();
+        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+
         renderer.sprite = sprite;
         renderer.sortingOrder = 9; // Ensure food is rendered above the ground tiles
-        FoodObject food = Instantiate(FoodPrefab).GetComponent<FoodObject>();
         food.foodType = foodType;
-        AddObject(food, position);
 
+        AddObject(food, position);
     }
 
     void GenerateWall()
@@ -160,13 +161,18 @@ public class BoardManager : MonoBehaviour
 
     private void RandomWallPrefab(Vector2Int position)
     {
-        Sprite sprite = Obstacle[Random.Range(0, Obstacle.Length)];
-        ObstaclePrefab = new GameObject("Obstacle");
-        ObstaclePrefab.AddComponent<ObstacleObject>();
-        SpriteRenderer renderer = ObstaclePrefab.AddComponent<SpriteRenderer>();
+        int index = Random.Range(0, Obstacle.Length);
+        Sprite sprite = Obstacle.Length > 0 ? Obstacle[index] : null;
+        Sprite spriteDamaged = ObstacleDamaged.Length > 0 ? ObstacleDamaged[index] : null;
+
+        GameObject go = new GameObject("Obstacle");
+        ObstacleObject wall = go.AddComponent<ObstacleObject>();
+        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+
         renderer.sprite = sprite;
         renderer.sortingOrder = 9;
-        ObstacleObject wall = Instantiate(ObstaclePrefab).GetComponent<ObstacleObject>();
+        wall.m_SpriteDamaged = spriteDamaged;
+
         AddObject(wall, position);
     }
 
@@ -182,6 +188,11 @@ public class BoardManager : MonoBehaviour
     public void SetCellTile(Vector2Int cellIndex, Tile tile)
     {
         m_Tilemap.SetTile(new Vector3Int(cellIndex.x, cellIndex.y, 0), tile);
+    }
+
+    public Tile GetCellTile(Vector2Int cellIndex)
+    {
+        return m_Tilemap.GetTile<Tile>(new Vector3Int(cellIndex.x, cellIndex.y, 0));
     }
 
     public bool IsDebug = false;
